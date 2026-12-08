@@ -1,19 +1,25 @@
--- 1. Создать таблицу student с полями student_id serial, first_name varchar, last_name varchar, birthday date, phone varchar
+-- Те же изменения в учебной базе (skytask)
 
+ALTER TABLE skytask.products
+    ADD CONSTRAINT chk_products_unit_price CHECK (unit_price > 0);
 
--- 2. Добавить в таблицу student колонку middle_name varchar
+ALTER TABLE skytask.products
+    ADD CONSTRAINT chk_products_discontinued CHECK (discontinued IN (0, 1));
 
+CREATE TABLE skytask.discontinued_products (LIKE skytask.products INCLUDING ALL);
 
--- 3. Удалить колонку middle_name
+INSERT INTO skytask.discontinued_products
+SELECT *
+FROM skytask.products
+WHERE discontinued = 1;
 
+ALTER TABLE skytask.order_details
+    DROP CONSTRAINT order_details_product_id_fkey;
 
--- 4. Переименовать колонку birthday в birth_date
+DELETE FROM skytask.products
+WHERE discontinued = 1;
 
-
--- 5. Изменить тип данных колонки phone на varchar(32)
-
-
--- 6. Вставить три любых записи с автогенерацией идентификатора
-
-
--- 7. Удалить все данные из таблицы со сбросом идентификатор в исходное состояние
+ALTER TABLE skytask.order_details
+    ADD CONSTRAINT order_details_product_id_fkey
+    FOREIGN KEY (product_id) REFERENCES skytask.products (product_id)
+    NOT VALID;
